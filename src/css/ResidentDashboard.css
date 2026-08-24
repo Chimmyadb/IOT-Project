@@ -1,0 +1,92 @@
+.dashboard{
+    display:flex;
+    min-height:100vh;
+    background:#eef6fb;
+}
+
+.dashboard-content{
+    flex:1;
+    margin-left:270px;
+    width:calc(100% - 270px);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    transition:all .3s ease;
+    overflow-x:hidden;
+}
+
+.dashboard-content.expanded{
+    margin-left:80px;
+    width:calc(100% - 80px);
+}
+
+.dashboard-body{
+    padding:24px;
+    flex:1;
+}
+
+.dashboard-main{
+    display:flex;
+    gap:24px;
+    margin-top:24px;
+}
+
+.chart-section{
+    flex:2;
+    min-width:0;
+}
+
+.reading-section{
+    flex:1;
+    min-width:300px;
+}
+
+.dashboard-box{
+    background:#fff;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.dashboard-box h2{
+    margin-bottom:18px;
+}
+
+/* Live Readings Card Styles */
+@media(max-width:992px){
+
+.dashboard-content{
+    margin-left:80px;
+    width:calc(100% - 80px);
+}
+
+.dashboard-main{
+    flex-direction:column;
+}
+
+.chart-section,
+.reading-section{
+    width:100%;
+}
+
+} 
+/* mobile */
+@media(max-width:768px){
+
+.dashboard-content{
+    margin-left:0;
+    width:100%;
+}
+
+.dashboard-body{
+    padding:15px;
+}
+
+}
+/* .dashboard,
+.dashboard-content,
+.dashboard-body{
+
+    overflow-x:hidden;
+
+} */

@@ -1,0 +1,107 @@
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 112px;
+    padding: 18px;
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border: 1px solid #e8eef5;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    border-color: #d6e2ef;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, .11);
+}
+
+.card-icon {
+    display: flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50px;
+    color: white;
+    font-size: 17px;
+    box-shadow: 0 5px 10px rgba(15, 23, 42, .12);
+}
+
+.blue{
+
+    background:#0ea5e9;
+
+}
+
+.green{
+
+    background:#16a34a;
+
+}
+
+.orange{
+
+    background:#f59e0b;
+
+}
+
+.purple{
+
+    background:#8b5cf6;
+
+}
+
+.card h4 {
+    margin: 0 0 6px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card h2 {
+    margin: 0 0 5px;
+    color: #111827;
+    font-size: 26px;
+    line-height: 1.1;
+}
+
+.card span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+@media(max-width:1100px){
+
+.cards{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+}
+
+@media(max-width:700px){
+
+.cards{
+
+grid-template-columns:1fr;
+
+}
+
+.card{
+
+min-height:96px;
+
+}
+
+}

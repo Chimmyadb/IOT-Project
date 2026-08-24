@@ -1,0 +1,80 @@
+.alerts-card {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.alerts-card h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #0f172a;
+}
+
+.alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* BASE ALERT */
+.alert-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    align-items: flex-start;
+}
+
+/* DANGER (RED) */
+.alert-item.danger {
+    background: #fee2e2;
+    border-left: 5px solid #dc2626;
+}
+
+/* WARNING (YELLOW) */
+.alert-item.warning {
+    background: #fef9c3;
+    border-left: 5px solid #ca8a04;
+}
+
+/* SUCCESS (GREEN) */
+.alert-item.success {
+    background: #dcfce7;
+    border-left: 5px solid #16a34a;
+}
+
+.alert-icon {
+    font-size: 20px;
+    margin-top: 2px;
+}
+
+/* COLORS ICON */
+.alert-item.danger .alert-icon {
+    color: #dc2626;
+}
+
+.alert-item.warning .alert-icon {
+    color: #ca8a04;
+}
+
+.alert-item.success .alert-icon {
+    color: #16a34a;
+}
+
+.alert-content h4 {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.alert-content p {
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 5px;
+}
+
+.alert-content span {
+    font-size: 11px;
+    color: #64748b;
+}

@@ -1,0 +1,49 @@
+.dashboard-page{
+    display:flex;
+    min-height:100vh;
+    background:#eef8fb;
+}
+
+.dashboard-content{
+    flex:1;
+    margin-left:270px;
+    transition:.3s;
+}
+
+.dashboard-content.expanded{
+    margin-left:80px;
+}
+
+.dashboard-container{
+    padding:25px;
+}
+
+.dashboard-grid{
+    margin-top:25px;
+}
+
+.dashboard-grid.two{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+    margin-top:25px;
+}
+
+.trend-card{
+    background:#fff;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+@media(max-width:900px){
+
+.dashboard-content{
+    margin-left:0;
+}
+
+.dashboard-grid.two{
+    grid-template-columns:1fr;
+}
+
+}

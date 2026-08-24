@@ -1,0 +1,176 @@
+.sidebar{
+    width:270px;
+    height:100vh;
+    background:#021b3a;
+    color:#fff;
+    position:fixed;
+
+    top:0;
+    left:0;
+    bottom: 0;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    transition:.3s;
+    z-index: 1000;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+
+
+}
+/* .sidebar.closed{
+    width:80px;
+} */
+
+.sidebar.collapsed{
+    width:80px;
+}
+
+.sidebar.collapsed .sidebar-logo h2,
+.sidebar.collapsed .sidebar-logo p,
+.sidebar.collapsed .sidebar-menu span,
+.sidebar.collapsed .sidebar-card{
+
+    display:none;
+
+}
+.sidebar.collapsed .sidebar-menu li{
+
+    justify-content:center;
+
+}
+
+.sidebar.collapsed .sidebar-menu svg{
+
+    margin:0;
+
+}
+
+/*LOGO */
+
+.sidebar-logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:25px 20px;
+}
+
+.logo-icon{
+    font-size:40px;
+}
+
+.sidebar-logo h2{
+    margin:0;
+    font-size:24px;
+}
+
+.sidebar-logo p{
+    margin-top:4px;
+    color:#cbd5e1;
+    font-size:13px;
+}
+
+/*MENU */
+
+.sidebar-menu{
+    list-style:none;
+    padding:0 15px;
+    margin:0;
+    flex:1;
+}
+
+.sidebar-menu li{
+    margin-bottom:8px;
+}
+
+/* NavLink */
+
+.menu-link{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    text-decoration:none;
+    color:#fff;
+    padding:15px 18px;
+    border-radius:12px;
+    transition:.3s;
+    font-size:16px;
+    font-weight:500;
+    box-sizing:border-box;
+}
+
+.menu-link svg{
+    font-size:20px;
+    min-width:22px;
+}
+
+.menu-link:hover{
+    background:#0ea5e9;
+}
+
+.menu-link.active{
+    background:#2563eb;
+    border-left:5px solid #fff;
+}
+
+/*LOGOUT */
+
+.logout{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:15px 18px;
+    margin-top:15px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.logout:hover{
+    background:#dc2626;
+}
+
+.logout svg{
+    font-size:20px;
+}
+
+/*CARD*/
+
+.sidebar-card{
+    margin:20px;
+    padding:22px;
+    background:#0b315d;
+    border-radius:18px;
+    text-align:center;
+}
+
+.sidebar-card h3{
+    margin:10px 0;
+    font-size:18px;
+}
+
+.sidebar-card p{
+    font-size:14px;
+    line-height:22px;
+    color:#dbeafe;
+}
+
+@media(max-width:768px){
+
+.sidebar{
+
+    transform:translateX(-100%);
+    width:270px;
+
+}
+
+.sidebar:not(.collapsed){
+
+    transform:translateX(0);
+
+}
+
+}
