@@ -3,7 +3,8 @@
     background:#fff;
     padding:20px;
     border-radius:15px;
-    box-shadow:0 5px 20px rgba(0,0,0,.08);
+    border:1px solid #cfe7ec;
+    box-shadow:0 10px 25px rgba(2, 27, 58, .08);
 }
 
 .quality-header{
@@ -17,12 +18,12 @@
 .quality-header h2{
 
     font-size:20px;
-    color:#0f172a;
+    color:#082f49;
 }
 
 .live-badge{
 
-    background:#22c55e;
+    background:#0ea5e9;
     color:white;
     padding:5px 10px;
     border-radius:20px;
@@ -39,7 +40,8 @@
 
 .q-item{
 
-    background:#f8fafc;
+    background:#f1fafb;
+    border:1px solid #d8edf0;
     padding:15px;
     border-radius:12px;
     text-align:center;
@@ -47,7 +49,7 @@
 
 .q-item h4{
 
-    color:#64748b;
+    color:#537080;
     font-size:14px;
     margin-bottom:8px;
 }
@@ -56,7 +58,7 @@
 
     font-size:20px;
     font-weight:bold;
-    color:#0f172a;
+    color:#082f49;
 }
 
 .q-item span{

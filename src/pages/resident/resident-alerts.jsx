@@ -1,700 +1,203 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-
 import {
     FaBell,
     FaCheckCircle,
     FaExclamationTriangle,
-    FaFilter,
     FaInfoCircle,
-    FaTrash,
-    FaWater
+    FaWater,
 } from "react-icons/fa";
 
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-
 import "../../css/ResidentAlerts.css";
 
+const API_URL = "http://127.0.0.1:8000/water_quality";
+
 export default function ResidentAlerts() {
-
-    const API_URL = "http://127.0.0.1:8000/water_quality";
-
     const [sidebarOpen, setSidebarOpen] = useState(true);
-
     const [alerts, setAlerts] = useState([]);
-
     const [loading, setLoading] = useState(true);
-
     const [error, setError] = useState("");
-
     const [activeFilter, setActiveFilter] = useState("all");
-
-    const filters = [
-
-        {
-            label: "All",
-            value: "all"
-        },
-
-        {
-            label: "Unread",
-            value: "unread"
-        },
-
-        {
-            label: "Critical",
-            value: "danger"
-        },
-
-        {
-            label: "Warning",
-            value: "warning"
-        }
-
-    ];
-
-    //-----------------------------------------
-    // FETCH ALERTS FROM DJANGO
-    //-----------------------------------------
+    const [currentPage, setCurrentPage] = useState(1);
+    const alertsPerPage = 5;
 
     const fetchAlerts = async () => {
-
         try {
-
             const token = localStorage.getItem("access");
+            const response = await axios.get(`${API_URL}/alerts/resident/`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const data = Array.isArray(response.data)
+                ? response.data
+                : response.data.results || [];
 
-            const response = await axios.get(
-
-                `${API_URL}/alerts/`,
-
-                {
-
-                    headers: {
-
-                        Authorization: `Bearer ${token}`
-
-                    }
-
-                }
-
-            );
-
-            const formattedAlerts = response.data.map((alert) => ({
-
-                id: alert.id,
-
+            setAlerts(data.map((alert) => ({
+                ...alert,
                 type: alert.alert_type,
-
-                title:
-
-                    alert.alert_type === "danger"
-
-                        ? "Unsafe Water Detected"
-
-                        : alert.alert_type === "warning"
-
-                        ? "Water Warning"
-
-                        : alert.alert_type === "success"
-
-                        ? "Water Safe"
-
-                        : "Information",
-
-                message: alert.message,
-
-                source:
-
-                    alert.classification?.reading?.well?.name ||
-
-                    "Unknown Source",
-
-                time: new Date(
-
-                    alert.created_at
-
-                ).toLocaleString(),
-
-                read: alert.read
-
-            }));
-
-            setAlerts(formattedAlerts);
-
+                read: Boolean(alert.read),
+                source: alert.well_name || "Unknown Source",
+            })));
             setError("");
-
-        }
-
-        catch (err) {
-
-            console.error(err);
-
+        } catch (requestError) {
+            console.error("Failed to load resident alerts:", requestError);
             setError("Failed to load notifications.");
-
-        }
-
-        finally {
-
+        } finally {
             setLoading(false);
-
         }
-
     };
-
-    //-----------------------------------------
-    // AUTO REFRESH EVERY 5 SECONDS
-    //-----------------------------------------
 
     useEffect(() => {
-
         fetchAlerts();
-
-        const interval = setInterval(() => {
-
-            fetchAlerts();
-
-        }, 5000);
-
+        const interval = setInterval(fetchAlerts, 10000);
         return () => clearInterval(interval);
-
     }, []);
 
-    //-----------------------------------------
-    // COUNTS
-    //-----------------------------------------
-
-    const unreadCount = alerts.filter(
-
-        (alert) => !alert.read
-
-    ).length;
-
-    const criticalCount = alerts.filter(
-
-        (alert) => alert.type === "danger"
-
-    ).length;
-
-    //-----------------------------------------
-    // FILTERS
-    //-----------------------------------------
-
     const filteredAlerts = useMemo(() => {
-
-        if (activeFilter === "unread") {
-
-            return alerts.filter(
-
-                (alert) => !alert.read
-
-            );
-
-        }
-
-        if (activeFilter === "all") {
-
-            return alerts;
-
-        }
-
-        return alerts.filter(
-
-            (alert) => alert.type === activeFilter
-
-        );
-
-    }, [alerts, activeFilter]);
-
-    
-
-    //-----------------------------------------
-    // ICONS
-    //-----------------------------------------
-
-    const getIcon = (type) => {
-
-        if (type === "danger")
-
-            return <FaExclamationTriangle />;
-
-        if (type === "warning")
-
-            return <FaBell />;
-
-        if (type === "success")
-
-            return <FaCheckCircle />;
-
-        return <FaInfoCircle />;
-
-    };
-        //-----------------------------------------
-    // MARK ALERT AS READ
-    //-----------------------------------------
-
-    const markAsRead = async (id) => {
-
-        try {
-
-            const token = localStorage.getItem("access");
-
-            await axios.put(
-
-                `${API_URL}/alerts/${id}/`,
-
-                {
-                    read: true
-                },
-
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-
-            );
-
-            setAlerts((currentAlerts) =>
-                currentAlerts.map((alert) =>
-                    alert.id === id
-                        ? { ...alert, read: true }
-                        : alert
-                )
-            );
-
-        }
-
-        catch (err) {
-
-            console.error(err);
-
-        }
-
-    };
-
-    //-----------------------------------------
-    // DELETE READ ALERTS
-    //-----------------------------------------
-
-    const clearReadAlerts = async () => {
-
-        const token = localStorage.getItem("access");
-
-        const readAlerts = alerts.filter(
-
-            (alert) => alert.read
-
-        );
-
-        try {
-
-            for (const alert of readAlerts) {
-
-                await axios.delete(
-
-                    `${API_URL}/alerts/${alert.id}/`,
-
-                    {
-
-                        headers: {
-
-                            Authorization: `Bearer ${token}`
-
-                        }
-
-                    }
-
-                );
-
-            }
-
-            fetchAlerts();
-
-        }
-
-        catch (err) {
-
-            console.error(err);
-
-        }
-
-    };
-
-    //-----------------------------------------
-    // LOADING
-    //-----------------------------------------
-
-    if (loading) {
-
-        return (
-
-            <div className="loading-screen">
-
-                <FaWater className="loading-icon" />
-
-                <h2>Loading Notifications...</h2>
-
-            </div>
-
-        );
-
-    }
-
-    //-----------------------------------------
-    // ERROR
-    //-----------------------------------------
-
-    if (error) {
-
-        return (
-
-            <div className="loading-screen">
-
-                <FaExclamationTriangle />
-
-                <h2>{error}</h2>
-
-            </div>
-
-        );
-
-    }
-
-    //-----------------------------------------
-    // UI
-    //-----------------------------------------
-
-    return (
-
-        <div className="dashboard">
-
-            <Sidebar isOpen={sidebarOpen} />
-
-            <div
-
-                className={`dashboard-content ${
-
-                    sidebarOpen ? "" : "expanded"
-
-                }`}
-
-            >
-
-                <Navbar
-
-                    toggleSidebar={() =>
-
-                        setSidebarOpen(!sidebarOpen)
-
-                    }
-
-                />
-
-                <main className="dashboard-body">
-
-                    <section className="resident-alerts-page">
-
-                        <div className="resident-alerts-hero">
-
-                            <div>
-
-                                <span className="alerts-kicker">
-
-                                    Alerts and Notifications
-
-                                </span>
-
-                                <h1>Resident Alerts</h1>
-
-                                <p>
-
-                                    Stay updated on water quality,
-
-                                    unsafe water notifications,
-
-                                    and system information.
-
-                                </p>
-
-                            </div>
-
-                            <div className="alerts-hero-card">
-
-                                <span>
-
-                                    <FaBell />
-
-                                    Unread Alerts
-
-                                </span>
-
-                                <strong>
-
-                                    {unreadCount}
-
-                                </strong>
-
-                                <p>
-
-                                    {criticalCount} critical alert(s).
-
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        <div className="alerts-summary-grid">
-
-                            <article className="alerts-summary-card danger">
-
-                                <FaExclamationTriangle />
-
-                                <span>Critical</span>
-
-                                <strong>
-
-                                    {criticalCount}
-
-                                </strong>
-
-                            </article>
-
-                            <article className="alerts-summary-card warning">
-
-                                <FaBell />
-
-                                <span>Unread</span>
-
-                                <strong>
-
-                                    {unreadCount}
-
-                                </strong>
-
-                            </article>
-
-                            <article className="alerts-summary-card success">
-
-                                <FaWater />
-
-                                <span>Total Alerts</span>
-
-                                <strong>
-
-                                    {alerts.length}
-
-                                </strong>
-
-                            </article>
-
-                        </div>
-
-                        <section className="resident-alerts-panel">
-
-                            <div className="alerts-panel-header">
-
-                                <div>
-
-                                    <h2>Notifications</h2>
-
-                                    <p>
-
-                                        Latest notifications from the monitoring system.
-
-                                    </p>
-
-                                </div>
-
-                                <button
-
-                                    type="button"
-
-                                    onClick={clearReadAlerts}
-
-                                    disabled={
-
-                                        !alerts.some(
-
-                                            (alert) => alert.read
-
-                                        )
-
-                                    }
-
-                                >
-
-                                    <FaTrash />
-
-                                    Clear Read
-
-                                </button>
-
-                            </div>
-
-                            <div className="alerts-filter-row">
-
-                                <span>
-
-                                    <FaFilter />
-
-                                    Filter
-
-                                </span>
-
-                                <div>
-
-                                    {filters.map((filter) => (
-
-                                        <button
-
-                                            key={filter.value}
-
-                                            type="button"
-
-                                            className={
-
-                                                activeFilter === filter.value
-
-                                                    ? "active"
-
-                                                    : ""
-
-                                            }
-
-                                            onClick={() =>
-
-                                                setActiveFilter(filter.value)
-
-                                            }
-
-                                        >
-
-                                            {filter.label}
-
-                                        </button>
-
-                                    ))}
-
-                                </div>
-
-                            </div>
-                                <div className="resident-alerts-list">
-
-                                {filteredAlerts.length > 0 ? (
-
-                                    filteredAlerts.map((alert) => (
-
-                                        <article
-                                            key={alert.id}
-                                            className={`resident-alert-item ${alert.type} ${alert.read ? "read" : ""}`}
-                                        >
-
-                                            <div className="resident-alert-icon">
-
-                                                {getIcon(alert.type)}
-
-                                            </div>
-
-                                            <div className="resident-alert-content">
-
-                                                <div className="resident-alert-title">
-
-                                                    <h3>{alert.title}</h3>
-
-                                                    {!alert.read && (
-
-                                                        <span>New</span>
-
-                                                    )}
-
-                                                </div>
-
-                                                <p>
-
-                                                    {alert.message}
-
-                                                </p>
-
-                                                <div className="resident-alert-meta">
-
-                                                    <span>
-
-                                                        {alert.source}
-
-                                                    </span>
-
-                                                    <span>
-
-                                                        {alert.time}
-
-                                                    </span>
-
-                                                </div>
-
-                                            </div>
-
-                                            <button
-
-                                                type="button"
-
-                                                disabled={alert.read}
-
-                                                onClick={() =>
-
-                                                    markAsRead(alert.id)
-
-                                                }
-
-                                            >
-
-                                                {alert.read
-
-                                                    ? "Read"
-
-                                                    : "Mark Read"}
-
-                                            </button>
-
-                                        </article>
-
-                                    ))
-
-                                ) : (
-
-                                    <div className="alerts-empty-state">
-
-                                        <FaCheckCircle />
-
-                                        <h3>
-
-                                            No Notifications
-
-                                        </h3>
-
-                                        <p>
-
-                                            There are currently no alerts.
-
-                                        </p>
-
-                                    </div>
-
-                                )}
-
-                            </div>
-
-                        </section>
-
-                    </section>
-
-                </main>
-
-            </div>
-
-        </div>
-
+        if (activeFilter === "unread") return alerts.filter((alert) => !alert.read);
+        if (activeFilter === "danger") return alerts.filter((alert) => alert.type === "danger");
+        return alerts;
+    }, [activeFilter, alerts]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredAlerts.length / alertsPerPage));
+    const paginatedAlerts = filteredAlerts.slice(
+        (currentPage - 1) * alertsPerPage,
+        currentPage * alertsPerPage
     );
 
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeFilter]);
+
+    useEffect(() => {
+        if (currentPage > totalPages) setCurrentPage(totalPages);
+    }, [currentPage, totalPages]);
+
+    const getIcon = (type) => {
+        if (type === "danger") return <FaExclamationTriangle />;
+        if (type === "warning") return <FaBell />;
+        if (type === "success") return <FaCheckCircle />;
+        return <FaInfoCircle />;
+    };
+
+    const markAsRead = async (alertId) => {
+        try {
+            const token = localStorage.getItem("access");
+            await axios.post(`${API_URL}/alerts/resident/${alertId}/read/`, {}, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            setAlerts((currentAlerts) => currentAlerts.map((alert) => (
+                alert.id === alertId ? { ...alert, read: true } : alert
+            )));
+        } catch (requestError) {
+            console.error("Failed to mark alert as read:", requestError);
+        }
+    };
+
+    if (loading) {
+        return <div className="loading-screen"><FaWater className="loading-icon" /><h2>Loading Notifications...</h2></div>;
+    }
+
+    if (error) {
+        return <div className="loading-screen"><FaExclamationTriangle /><h2>{error}</h2></div>;
+    }
+
+    return (
+        <div className="dashboard resident-alerts-page">
+            <Sidebar isOpen={sidebarOpen} />
+            <div className={`dashboard-content ${sidebarOpen ? "" : "expanded"}`}>
+                <Navbar toggleSidebar={() => setSidebarOpen((open) => !open)} />
+                <main className="dashboard-body">
+                    <section className="resident-alerts-panel">
+                        <div className="alerts-panel-header">
+                            <div>
+                                <span className="alerts-kicker">Notifications</span>
+                            </div>
+                            <button type="button" onClick={fetchAlerts} title="Refresh alerts">Refresh</button>
+                        </div>
+
+                        <div className="alerts-filter-row">
+                            {["all", "unread", "danger"].map((filter) => (
+                                <button
+                                    key={filter}
+                                    type="button"
+                                    className={activeFilter === filter ? "active" : ""}
+                                    onClick={() => {
+                                        setActiveFilter(filter);
+                                        setCurrentPage(1);
+                                    }}
+                                >
+                                    {filter === "all" ? "All" : filter === "unread" ? "Unread" : "Critical"}
+                                </button>
+                            ))}
+                        </div>
+
+                        {filteredAlerts.length === 0 ? (
+                            <div className="text-center py-8 text-gray-500">
+                                <FaWater className="mx-auto mb-2 text-cyan-600 text-3xl" />
+                                <p>No alerts found.</p>
+                            </div>
+                        ) : (
+                            <div className="resident-alerts-list">
+                                {paginatedAlerts.map((alert) => (
+                                    <article key={alert.id} className={`resident-alert-item ${alert.type === "danger" ? "danger" : "success"} ${alert.read ? "read" : ""}`}>
+                                        <div className="alert-icon">{getIcon(alert.type)}</div>
+                                        <div className="alert-content">
+                                            <div className="flex justify-between gap-3">
+                                                <h2>{alert.type === "danger" ? "Unsafe Water Detected" : "Water Quality Update"}</h2>
+                                                {!alert.read && <span className="new-alert-badge">New</span>}
+                                            </div>
+                                            <p>{alert.message}</p>
+                                            <small>{alert.source} {alert.created_at ? new Date(alert.created_at).toLocaleString() : ""}</small>
+                                        </div>
+                                        {!alert.read && (
+                                            <button type="button" onClick={() => markAsRead(alert.id)}>
+                                                Mark as read
+                                            </button>
+                                        )}
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+
+                        {filteredAlerts.length > 0 && (
+                            <div className="alerts-pagination">
+                                <span className="alerts-pagination-summary">
+                                    Showing {((currentPage - 1) * alertsPerPage) + 1}-{Math.min(currentPage * alertsPerPage, filteredAlerts.length)} of {filteredAlerts.length}
+                                </span>
+                                <div className="alerts-pagination-controls">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                                        disabled={currentPage === 1}
+                                    >
+                                        Previous
+                                    </button>
+                                    {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                                        <button
+                                            key={page}
+                                            type="button"
+                                            className={currentPage === page ? "active" : ""}
+                                            onClick={() => setCurrentPage(page)}
+                                            aria-label={`Go to page ${page}`}
+                                        >
+                                            {page}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                </main>
+            </div>
+        </div>
+    );
 }

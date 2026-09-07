@@ -20,7 +20,8 @@ import WaterHistory from "./pages/resident/history";
 import ResidentAlerts from "./pages/resident/resident-alerts";
 import Profile from "./pages/resident/profile";
 import ProfileSetting from "./pages/admin/ProfileSetting";
-function App() {
+import Wells from "./pages/admin/Wells";
+function App() {  
 
   return (
 
@@ -64,6 +65,11 @@ function App() {
         <Route
           path="/reports"
           element={<Reports />}
+        />
+
+        <Route
+          path="/wells"
+          element={<Wells />}
         />
 
         <Route

@@ -38,7 +38,6 @@ export default function LiveReadings() {
         ph: "--",
         tds: "--",
         turbidity: "--",
-        temperature: "--",
         status: "Loading..."
     });
 
@@ -60,6 +59,8 @@ export default function LiveReadings() {
             const data = Array.isArray(readingsResponse.data)
                 ? readingsResponse.data
                 : readingsResponse.data.results || [];
+            // Debug: inspect the raw readings payload in browser console
+            console.debug("Live readings sample:", data[0] || null, readingsResponse.data);
             const classifications = Array.isArray(classificationsResponse.data)
                 ? classificationsResponse.data
                 : classificationsResponse.data.results || [];
@@ -69,10 +70,24 @@ export default function LiveReadings() {
                     classification.status
                 ])
             );
+            const normalizeSource = (reading) => {
+                if (!reading) return "Unknown";
+                return (
+                    reading.well?.name ||
+                    reading.well_name ||
+                    reading.source ||
+                    reading.water_source ||
+                    reading.location ||
+                    (typeof reading.well === "number" ? `Well ${reading.well}` : null) ||
+                    "Unknown"
+                );
+            };
+
             const readingsWithStatus = data
                 .map((reading) => ({
                     ...reading,
-                    status: statusByReading.get(reading.id) || "Unknown"
+                    status: statusByReading.get(reading.id) || "Unknown",
+                    source: normalizeSource(reading)
                 }))
                 .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
@@ -90,8 +105,6 @@ export default function LiveReadings() {
                     tds: latest.tds,
 
                     turbidity: latest.turbidity,
-
-                    temperature: latest.temperature,
 
                     status:
                         latest.status ||
@@ -157,29 +170,19 @@ export default function LiveReadings() {
             tone: "cyan"
         },
 
-        {
-            label: "Temperature",
-            value: formatMetric(summary.temperature, " °C"),
-            status: summary.status,
-            detail: "Current water temperature",
-            icon: <FaThermometerHalf />,
-            tone: "orange"
-        }
-
     ];
 
     const filteredReadings = useMemo(() => {
         const query = searchTerm.trim().toLowerCase();
 
-        return recentReadings.filter((reading) => {
+            return recentReadings.filter((reading) => {
             const status = String(reading.status || "Unknown");
             const matchesStatus = statusFilter === "All" || status === statusFilter;
             const matchesSearch = !query || [
-                reading.well?.name,
+                reading.source,
                 reading.ph,
                 reading.tds,
                 reading.turbidity,
-                reading.temperature,
                 status,
                 reading.timestamp
             ].some((value) => String(value || "").toLowerCase().includes(query));
@@ -428,14 +431,12 @@ export default function LiveReadings() {
                                 <span>TDS</span>
 
                                 <span>Turbidity</span>
-
-                                <span>Temperature</span>
-
+                                
                                 <span>Status</span>
 
                             </div>
 
-                                                        {visibleReadings.length > 0 ? (
+                               {visibleReadings.length > 0 ? (
 
                                 visibleReadings.map((reading) => (
 
@@ -454,8 +455,7 @@ export default function LiveReadings() {
 
                                         <span>
 
-                                            {reading.well?.name ||
-                                                "Unknown"}
+                                            {reading.source || "Unknown"}
 
                                         </span>
 
@@ -477,11 +477,6 @@ export default function LiveReadings() {
 
                                         </span>
 
-                                        <span>
-
-                                            {reading.temperature} °C
-
-                                        </span>
 
                                         <span>
 

@@ -237,9 +237,9 @@ export default function Residents() {
 
     <div className="flex min-h-screen bg-cyan-50">
 
-      <Sidebar isOpen={isSidebarOpen} />
+      <Sidebar isOpen={isSidebarOpen} onNavigate={() => setIsSidebarOpen(false)} />
 
-      <div className="flex-1">
+      <div className={`flex-1 ${isSidebarOpen ? 'main-with-sidebar' : ''}`}>
 
         <Navbar
           toggleSidebar={() => setIsSidebarOpen((prev) => !prev)}

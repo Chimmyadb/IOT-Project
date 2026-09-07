@@ -33,47 +33,92 @@ export default function WaterHistory() {
 
     const itemsPerPage = 5;
 
+    const normalizeStatus = (value) => {
+        if (!value) return "Unknown";
+        if (typeof value === "string") return value;
+        if (typeof value === "object") {
+            return value.status || value.name || value.label || "Unknown";
+        }
+        return String(value);
+    };
+
+    const normalizeSource = (reading) => {
+        if (!reading) return "Unknown Source";
+        return (
+            reading.well?.name ||
+            reading.well_name ||
+            reading.source ||
+            reading.water_source ||
+            reading.location ||
+            "Unknown Source"
+        );
+    };
+
+    const getList = (data) => {
+        if (Array.isArray(data)) return data;
+        if (!data) return [];
+        if (Array.isArray(data.results)) return data.results;
+        return [];
+    };
+
     const fetchHistory = async () => {
 
         try {
 
             const token = localStorage.getItem("access");
 
-            const response = await axios.get(
+            if (!token) {
+                setError("Please log in to view your history.");
+                setLoading(false);
+                return;
+            }
 
-                `${API_URL}/readings/`,
+            const headers = { Authorization: `Bearer ${token}` };
 
-                {
+            const [readingsResponse, classificationsResponse] = await Promise.all([
+                axios.get(`${API_URL}/readings/`, { headers }),
+                axios.get(`${API_URL}/classifications/`, { headers }).catch(() => ({ data: [] }))
+            ]);
 
-                    headers: {
+            const readings = getList(readingsResponse.data);
+            const classifications = getList(classificationsResponse.data);
 
-                        Authorization: `Bearer ${token}`
+            // Debug: inspect the raw readings payload in browser console
+            console.debug("History readings sample:", readings[0] || null, readingsResponse.data);
 
-                    }
-
-                }
-
+            const statusByReading = new Map(
+                classifications.map((classification) => [
+                    classification.reading,
+                    normalizeStatus(classification.status || classification.classification)
+                ])
             );
 
-            const formatted = response.data.map(reading => ({
+            const formatted = readings
+                .map((reading) => {
+                    const timestamp = reading.timestamp || reading.created_at || reading.date || null;
+                    const parsedDate = timestamp ? new Date(timestamp) : null;
+                    const status =
+                        statusByReading.get(reading.id) ||
+                        normalizeStatus(reading.status || reading.classification) ||
+                        "Unknown";
 
-                id: reading.id,
-
-                date: new Date(reading.timestamp).toLocaleDateString(),
-
-                time: new Date(reading.timestamp).toLocaleTimeString(),
-
-                source: reading.well_name,
-
-                ph: reading.ph,
-
-                tds: `${reading.tds} ppm`,
-
-                turbidity: `${reading.turbidity} NTU`,
-
-                status: reading.classification
-
-            }));
+                    return {
+                        id: reading.id,
+                        rawTimestamp: timestamp,
+                        date: parsedDate ? parsedDate.toLocaleDateString() : "--",
+                        time: parsedDate ? parsedDate.toLocaleTimeString() : "--",
+                        source: normalizeSource(reading),
+                        ph: reading.ph ?? "--",
+                        tds: reading.tds != null ? `${reading.tds} ppm` : "--",
+                        turbidity: reading.turbidity != null ? `${reading.turbidity} NTU` : "--",
+                        status,
+                    };
+                })
+                .sort((a, b) => {
+                    const timeA = a.rawTimestamp ? new Date(a.rawTimestamp).getTime() : 0;
+                    const timeB = b.rawTimestamp ? new Date(b.rawTimestamp).getTime() : 0;
+                    return timeB - timeA;
+                });
 
             setHistory(formatted);
 
@@ -83,7 +128,7 @@ export default function WaterHistory() {
 
         catch (err) {
 
-            console.error(err);
+            console.error("History fetch failed:", err);
 
             setError("Failed to load history.");
 
@@ -250,14 +295,14 @@ export default function WaterHistory() {
                                     },
                                     {
                                         label: "Safe Readings",
-                                        value: history.filter(h => h.status === "Safe").length,
+                                        value: history.filter(h => String(h.status).toLowerCase() === "safe").length,
                                         detail: "Water Safe",
                                         icon: <FaCheckCircle />,
                                         tone: "green"
                                     },
                                     {
                                         label: "Alerts",
-                                        value: history.filter(h => h.status === "Unsafe").length,
+                                        value: history.filter(h => String(h.status).toLowerCase().includes("unsafe") || String(h.status).toLowerCase().includes("alert")).length,
                                         detail: "Unsafe Water",
                                         icon: <FaExclamationTriangle />,
                                         tone: "orange"
@@ -391,7 +436,19 @@ export default function WaterHistory() {
                                                 </span>
 
                                                 <span
-                                                    className={`history-status ${item.status.toLowerCase()}`}
+                                                    className={`history-status ${
+                                                        String(item.status || "unknown")
+                                                            .toLowerCase()
+                                                            .includes("unsafe") ||
+                                                        String(item.status || "unknown")
+                                                            .toLowerCase()
+                                                            .includes("alert")
+                                                            ? "alert"
+                                                            : String(item.status || "unknown")
+                                                                .toLowerCase() === "safe"
+                                                                ? "safe"
+                                                                : "watch"
+                                                    }`}
                                                 >
 
                                                     {item.status}

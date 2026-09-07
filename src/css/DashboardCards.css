@@ -11,17 +11,17 @@
     gap: 14px;
     min-height: 112px;
     padding: 18px;
-    background: linear-gradient(145deg, #ffffff, #f8fafc);
-    border: 1px solid #e8eef5;
+    background: linear-gradient(145deg, #ffffff, #f5fbfc);
+    border: 1px solid #cfe7ec;
     border-radius: 16px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+    box-shadow: 0 4px 14px rgba(2, 27, 58, .07);
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 
 .card:hover {
     transform: translateY(-4px);
-    border-color: #d6e2ef;
-    box-shadow: 0 12px 24px rgba(15, 23, 42, .11);
+    border-color: #7dd3df;
+    box-shadow: 0 12px 24px rgba(2, 27, 58, .13);
 }
 
 .card-icon {
@@ -57,26 +57,26 @@
 
 .purple{
 
-    background:#8b5cf6;
+    background:#0b315d;
 
 }
 
 .card h4 {
     margin: 0 0 6px;
-    color: #64748b;
+    color: #537080;
     font-size: 13px;
     font-weight: 600;
 }
 
 .card h2 {
     margin: 0 0 5px;
-    color: #111827;
+    color: #082f49;
     font-size: 26px;
     line-height: 1.1;
 }
 
 .card span {
-    color: #94a3b8;
+    color: #78909c;
     font-size: 12px;
 }
 

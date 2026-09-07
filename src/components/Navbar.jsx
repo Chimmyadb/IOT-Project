@@ -25,6 +25,8 @@ export default function Navbar({
 
     const displayRole=user.role || "";
 
+    const [menuOpen, setMenuOpen] = useState(false);
+
     return(
 
         <div className="navbar">
@@ -44,7 +46,7 @@ export default function Navbar({
 
             </div>
 
-            <div className="user-section">
+                <div className="user-section">
 
                 <div className="user-info">
 
@@ -54,11 +56,18 @@ export default function Navbar({
 
                 </div>
 
-                <div className="user-avatar">
+                <div className="user-avatar" onClick={() => setMenuOpen((s) => !s)}>
 
                     {displayName.charAt(0).toUpperCase()}
 
                 </div>
+
+                {menuOpen && (
+                    <div className="user-menu">
+                        <a href="/profile-setting">Profile</a>
+                        <a href="/">Logout</a>
+                    </div>
+                )}
 
             </div>
 

@@ -40,7 +40,7 @@ export default function Sidebar({ isOpen }) {
         </div>
 
         <div>
-          <h2>Water Quality</h2>
+          <h2>GroundWater Quality</h2>
           <p>Monitoring System</p>
         </div>
 
@@ -93,7 +93,7 @@ export default function Sidebar({ isOpen }) {
             }
           >
             <FaBell />
-            <span>Alerts & Notifications</span>
+            <span>Alerts </span>
           </NavLink>
         </li>
 

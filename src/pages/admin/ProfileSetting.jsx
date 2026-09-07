@@ -247,6 +247,7 @@ export default function Profile() {
 
                 <Sidebar
                     isOpen={sidebarOpen}
+                    onNavigate={() => setSidebarOpen(false)}
                 />
 
                 <div className="flex-1">
@@ -292,12 +293,13 @@ export default function Profile() {
 
             <Sidebar
                 isOpen={sidebarOpen}
+                onNavigate={() => setSidebarOpen(false)}
             />
 
 
             {/* ================= CONTENT ================= */}
 
-            <div className="flex-1">
+            <div className={`flex-1 ${sidebarOpen ? 'main-with-sidebar' : ''}`}>
 
                 {/* ================= NAVBAR ================= */}
 

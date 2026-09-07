@@ -77,7 +77,7 @@
 
 .live-reading-grid{
     display:grid;
-    grid-template-columns:repeat(4, minmax(0, 1fr));
+    grid-template-columns:repeat(3, minmax(0, 1fr));
     gap:18px;
     margin:22px 0;
     width:100%;
@@ -293,7 +293,7 @@
 
 .table-row{
     display:grid;
-    grid-template-columns:1fr 1.6fr .7fr .7fr .9fr .8fr .8fr;
+    grid-template-columns:minmax(150px, 1.35fr) minmax(150px, 1.5fr) repeat(3, minmax(78px, .7fr)) minmax(100px, .85fr);
     align-items:center;
     gap:12px;
     padding:14px;
@@ -301,6 +301,13 @@
     background:#f8fafc;
     color:#475569;
     font-size:14px;
+}
+
+.table-row > span{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
 }
 
 .table-row strong{

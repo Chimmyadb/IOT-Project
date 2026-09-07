@@ -63,7 +63,6 @@ export default function CurrentWaterQuality() {
                         <div className="q-item"><h4>pH</h4><p>{reading.ph}</p><span>{status}</span></div>
                         <div className="q-item"><h4>TDS (ppm)</h4><p>{reading.tds}</p><span>{status}</span></div>
                         <div className="q-item"><h4>Turbidity</h4><p>{reading.turbidity}</p><span>{status}</span></div>
-                        <div className="q-item"><h4>Temperature</h4><p>{reading.temperature}°C</p><span>{status}</span></div>
                     </div>
 
                     <div className="status-box">

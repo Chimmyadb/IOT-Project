@@ -1,7 +1,7 @@
 .dashboard{
     display:flex;
     min-height:100vh;
-    background:#eef6fb;
+    background:#eaf5f8;
 }
 
 .dashboard-content{
@@ -23,6 +23,31 @@
 .dashboard-body{
     padding:24px;
     flex:1;
+}
+
+.dashboard-body > .cards .card,
+.dashboard-body .dashboard-box,
+.dashboard-body .quality-card{
+    border:1px solid #cfe7ec;
+    box-shadow:0 10px 25px rgba(2, 27, 58, .08);
+}
+
+.dashboard-body .dashboard-box,
+.dashboard-body .quality-card{
+    background:#ffffff;
+}
+
+.dashboard-body h2,
+.dashboard-body h3,
+.dashboard-body .card h2,
+.dashboard-body .quality-header h2{
+    color:#082f49;
+}
+
+.dashboard-body .card h4,
+.dashboard-body .card span,
+.dashboard-body .q-item h4{
+    color:#537080;
 }
 
 .dashboard-main{

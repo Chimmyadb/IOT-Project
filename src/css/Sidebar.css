@@ -64,6 +64,7 @@
 .sidebar-logo h2{
     margin:0;
     font-size:24px;
+    color:#fff;
 }
 
 .sidebar-logo p{
@@ -173,4 +174,15 @@
 
 }
 
+}
+
+/* shift main content when sidebar is present */
+.main-with-sidebar{
+        margin-left:270px;
+}
+
+@media(max-width:768px){
+    .main-with-sidebar{
+        margin-left:0;
+    }
 }

@@ -33,9 +33,7 @@ export default function WaterQuality() {
 
   const rowsPerPage = 5;
 
-  // =========================================================
   // GET JWT TOKEN
-  // =========================================================
 
   const getAccessToken = () => {
     return (
@@ -45,10 +43,8 @@ export default function WaterQuality() {
     );
   };
 
-  // =========================================================
+  
   // FETCH REAL READINGS FROM DJANGO
-  // =========================================================
-
   const fetchReadings = async () => {
     try {
       setLoading(true);
@@ -81,6 +77,22 @@ export default function WaterQuality() {
         ? response.data
         : response.data.results || [];
 
+      // Debug: show a sample of what the backend returns for readings
+      console.debug("Admin readings sample:", data[0] || null, response.data);
+
+      const normalizeSource = (reading) => {
+        if (!reading) return "Unknown Source";
+        return (
+          reading.well?.name ||
+          reading.well_name ||
+          reading.source ||
+          reading.water_source ||
+          reading.location ||
+          (typeof reading.well === "number" ? `Well ${reading.well}` : null) ||
+          "Unknown Source"
+        );
+      };
+
       const classifications = Array.isArray(classificationsResponse.data)
         ? classificationsResponse.data
         : classificationsResponse.data.results || [];
@@ -95,6 +107,7 @@ export default function WaterQuality() {
         data.map((reading) => ({
           ...reading,
           status: statusByReading.get(reading.id) || "Unknown",
+          source: normalizeSource(reading),
         }))
       );
 
@@ -123,17 +136,13 @@ export default function WaterQuality() {
     }
   };
 
-  // =========================================================
   // LOAD DATA WHEN PAGE OPENS
-  // =========================================================
 
   useEffect(() => {
     fetchReadings();
   }, []);
 
-  // =========================================================
   // AUTOMATIC REFRESH
-  // =========================================================
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -143,9 +152,7 @@ export default function WaterQuality() {
     return () => clearInterval(interval);
   }, []);
 
-  // =========================================================
   // GET STATUS
-  // =========================================================
 
   const getStatus = (reading) => {
     /*
@@ -162,9 +169,7 @@ export default function WaterQuality() {
     );
   };
 
-  // =========================================================
   // SEARCH + FILTER
-  // =========================================================
 
   const filteredReadings = useMemo(() => {
     let result = [...readings];
@@ -189,7 +194,7 @@ export default function WaterQuality() {
         const status = getStatus(reading).toLowerCase();
 
         const wellName =
-          reading.well?.name?.toLowerCase() || "";
+          (reading.source || reading.well?.name)?.toString()?.toLowerCase() || "";
 
         const ph = String(reading.ph || "");
 
@@ -217,9 +222,7 @@ export default function WaterQuality() {
     return result;
   }, [readings, search, filterStatus]);
 
-  // =========================================================
   // SUMMARY
-  // =========================================================
 
   const safeCount = readings.filter(
     (reading) =>
@@ -231,14 +234,7 @@ export default function WaterQuality() {
       getStatus(reading).toLowerCase() === "unsafe"
   ).length;
 
-  const warningCount = readings.filter(
-    (reading) =>
-      getStatus(reading).toLowerCase() === "warning"
-  ).length;
-
-  // =========================================================
   // PAGINATION
-  // =========================================================
 
   const totalPages = Math.max(
     1,
@@ -258,17 +254,13 @@ export default function WaterQuality() {
     indexOfLastRow
   );
 
-  // =========================================================
   // RESET PAGE WHEN FILTER/SEARCH CHANGES
-  // =========================================================
 
   useEffect(() => {
     setCurrentPage(1);
   }, [search, filterStatus]);
 
-  // =========================================================
   // NEXT PAGE
-  // =========================================================
 
   const nextPage = () => {
     if (currentPage < totalPages) {
@@ -276,27 +268,19 @@ export default function WaterQuality() {
     }
   };
 
-  // =========================================================
-  // PREVIOUS PAGE
-  // =========================================================
-
   const prevPage = () => {
     if (currentPage > 1) {
       setCurrentPage(currentPage - 1);
     }
   };
 
-  // =========================================================
   // GO TO PAGE
-  // =========================================================
 
   const goToPage = (page) => {
     setCurrentPage(page);
   };
 
-  // =========================================================
   // FORMAT DATE
-  // =========================================================
 
   const formatDate = (timestamp) => {
     if (!timestamp) {
@@ -312,9 +296,7 @@ export default function WaterQuality() {
     return date.toLocaleString();
   };
 
-  // =========================================================
   // STATUS CLASS
-  // =========================================================
 
   const getStatusClass = (status) => {
     const normalized =
@@ -328,16 +310,10 @@ export default function WaterQuality() {
       return "unsafe";
     }
 
-    if (normalized === "warning") {
-      return "warning";
-    }
-
     return "unknown";
   };
 
-  // =========================================================
   // STATUS ICON
-  // =========================================================
 
   const getStatusIcon = (status) => {
     const normalized =
@@ -351,16 +327,10 @@ export default function WaterQuality() {
       return <FaExclamationTriangle />;
     }
 
-    if (normalized === "warning") {
-      return <FaClock />;
-    }
-
     return <FaWater />;
   };
 
-  // =========================================================
   // RENDER
-  // =========================================================
 
   return (
     <div className="flex min-h-screen bg-cyan-50">
@@ -369,11 +339,12 @@ export default function WaterQuality() {
 
       <Sidebar
         isOpen={isSidebarOpen}
+        onNavigate={() => setIsSidebarOpen(false)}
       />
 
       {/* MAIN CONTENT */}
 
-      <div className="flex-1 min-w-0">
+      <div className={`flex-1 min-w-0 ${isSidebarOpen ? 'main-with-sidebar' : ''}`}>
 
         {/* NAVBAR */}
 
@@ -395,15 +366,6 @@ export default function WaterQuality() {
               <span className="water-kicker">
                 Live Monitoring
               </span>
-
-              <h1 className="page-title">
-                Water Quality
-              </h1>
-
-              <p className="page-description">
-                Monitor real-time water quality readings
-                received from connected sensors.
-              </p>
 
             </div>
 
@@ -468,22 +430,6 @@ export default function WaterQuality() {
 
             <div className="water-summary-card">
 
-              <div className="summary-icon warning">
-                <FaClock />
-              </div>
-
-              <div>
-                <span>Warning</span>
-
-                <strong>
-                  {warningCount}
-                </strong>
-              </div>
-
-            </div>
-
-            <div className="water-summary-card">
-
               <div className="summary-icon unsafe">
                 <FaExclamationTriangle />
               </div>
@@ -529,11 +475,6 @@ export default function WaterQuality() {
                 <h2>
                   Water Quality Readings
                 </h2>
-
-                <p>
-                  Real sensor data from the Django backend.
-                </p>
-
               </div>
 
               <div className="last-updated">
@@ -574,7 +515,6 @@ export default function WaterQuality() {
                 {[
                   "All",
                   "Safe",
-                  "Warning",
                   "Unsafe",
                 ].map((status) => (
 
@@ -637,8 +577,6 @@ export default function WaterQuality() {
 
                         <th>Turbidity</th>
 
-                        <th>Temperature</th>
-
                         <th>Date & Time</th>
 
                         <th>Status</th>
@@ -678,9 +616,7 @@ export default function WaterQuality() {
 
                                   <strong>
 
-                                    {item.well?.name ||
-                                      item.well_name ||
-                                      "Unknown Source"}
+                                    {item.source || item.well?.name || item.well_name || "Unknown Source"}
 
                                   </strong>
 
@@ -710,16 +646,6 @@ export default function WaterQuality() {
 
                                   {" "}
                                   NTU
-
-                                </td>
-
-                                <td>
-
-                                  {item.temperature ??
-                                    "—"}
-
-                                  {" "}
-                                  °C
 
                                 </td>
 

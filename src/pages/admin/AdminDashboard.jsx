@@ -138,7 +138,7 @@ export default function AdminDashboard() {
       <Sidebar isOpen={isSidebarOpen} />
 
       {/* ================= MAIN ================= */}
-      <div className="flex-1">
+      <div className={`flex-1 ${isSidebarOpen ? 'main-with-sidebar' : ''}`}>
 
         <Navbar
           toggleSidebar={() =>
