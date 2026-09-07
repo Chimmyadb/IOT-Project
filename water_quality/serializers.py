@@ -52,16 +52,26 @@ class UserSerializer(serializers.ModelSerializer):
         return instance
 
 class WellSerializer(serializers.ModelSerializer):
+    residents = UserSerializer(many=True, read_only=True)
 
     class Meta:
         model = Well
-        fields = '__all__'
+        fields = ['id', 'name', 'location', 'residents']
 
 class SensorSerializer(serializers.ModelSerializer):
+    well_name = serializers.CharField(source='well.name', read_only=True)
 
     class Meta:
         model = SensorReading
-        fields = '__all__'
+        fields = [
+            'id',
+            'well',
+            'well_name',
+            'ph',
+            'tds',
+            'turbidity',
+            'timestamp',
+        ]
         
 class ClassificationSerializer(serializers.ModelSerializer):
 
@@ -70,10 +80,21 @@ class ClassificationSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class AlertSerializer(serializers.ModelSerializer):
+    well_name = serializers.CharField(
+        source='classification.reading.well.name',
+        read_only=True,
+    )
 
     class Meta:
         model = Alert
-        fields = '__all__'
+        fields = [
+            'id',
+            'classification',
+            'alert_type',
+            'message',
+            'created_at',
+            'well_name',
+        ]
         
 class ReportSerializer(serializers.ModelSerializer):
     

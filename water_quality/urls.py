@@ -10,17 +10,23 @@ urlpatterns = [
     path('user/',manage_users),
     path('user/<int:id>/', manage_user_detail),
     
+    path('users/residents/', get_residents),
+    
     path('wells/', manage_well),
     path('wells/<int:id>/', manage_well_detail),
     
+    path('assign-resident/', assign_resident_to_well),
+    
     path('readings/', manage_sensor),
-    path('readings/<int:id>/', manage_sensor_detail),
     
     path('classifications/', manage_classification),
     path('classifications/<int:id>/', manage_classification_detail),
     
     path('alerts/', manage_alert),
+    path('alerts/resident/', resident_alerts),
+    path('alerts/resident/<int:id>/read/', mark_resident_alert_read),
     path('alerts/<int:id>/', manage_alert_detail),
+    path('alerts/<int:id>/send-email/', resend_alert_email),
     
     path('reports/', manage_report),
     path('reports/<int:id>/', manage_report_detail),
@@ -31,7 +37,5 @@ urlpatterns = [
     path('user_alerts/<int:id>/', manage_user_alert_detail),
     
     path('predict/', predict_water),
-    
-    
     
 ]

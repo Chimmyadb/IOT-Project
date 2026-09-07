@@ -23,6 +23,13 @@ class User(AbstractUser):
         choices=ROLE_CHOICES,
         default='resident'
     )
+    well = models.ForeignKey(
+        'Well',
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='residents'
+    )
     email = models.EmailField(
         unique=True
     )
@@ -42,13 +49,9 @@ class User(AbstractUser):
 
 class Well(models.Model):
 
-    name = models.CharField(
-        max_length=100
-    )
+    name = models.CharField(max_length=100)
 
-    location = models.CharField(
-        max_length=255
-    )
+    location = models.CharField(max_length=255)
 
     description = models.TextField(
         blank=True,
@@ -85,8 +88,6 @@ class SensorReading(models.Model):
     )
 
     turbidity = models.FloatField()
-
-    temperature = models.FloatField()
 
     timestamp = models.DateTimeField(
         auto_now_add=True
@@ -235,8 +236,6 @@ class Report(models.Model):
 
     avg_turbidity = models.FloatField()
 
-    avg_temperature = models.FloatField()
-
     generated_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -247,3 +246,4 @@ class Report(models.Model):
 
     def __str__(self):
         return f"{self.report_type} Report"
+    
